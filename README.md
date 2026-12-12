@@ -10,4 +10,3 @@ Run locally: `npm install` then `npm run dev`. `npm run build` writes a deployab
 
 Still to do before going live:
 - The contact form shows "Thanks for submitting!" but does not send anywhere yet (see `wireForm` in `assets/tola-runtime.js`).
-- The "Let's Chat!" buttons open the Contact page (Wix live chat only works on Wix).
