@@ -8,5 +8,4 @@ A static copy of https://www.touchofloveagency.com, taken December 2026, ready t
 
 Run locally: `npm install` then `npm run dev`. `npm run build` writes a deployable copy to `dist/`.
 
-Still to do before going live:
-- The contact form shows "Thanks for submitting!" but does not send anywhere yet (see `wireForm` in `assets/tola-runtime.js`).
+Contact form: messages are emailed to info@touchofloveagency.com through FormSubmit (formsubmit.co). The first message sent from the live site triggers a one-time activation email to that inbox; click its link, or messages will not be delivered. To change the address, edit `FORM_EMAIL` at the top of `assets/tola-runtime.js`.

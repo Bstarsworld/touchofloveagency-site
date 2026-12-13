@@ -2,6 +2,8 @@
    slideshow, welcome popup, contact form. Data is in window.TOLA. */
 (function () {
   var T = window.TOLA || {};
+  // Where contact form messages are emailed.
+  var FORM_EMAIL = 'info@touchofloveagency.com';
 
   // ---- background videos ----
   function wireVideos(root) {
@@ -94,12 +96,43 @@
     });
     if (thanks) { thanks.style.setProperty('visibility', 'hidden', 'important'); thanks.style.opacity = '0'; }
     var btn = form.querySelector('button[aria-label="Submit"]');
+    var sending = false;
+    function val(sel) { var el = form.querySelector(sel); return el ? el.value.trim() : ''; }
     function submit(e) {
       e.preventDefault();
-      if (!form.reportValidity()) return;
-      // TODO: connect to a real form handler (email/CRM) when replacing the Wix site.
-      form.reset();
-      if (thanks) { thanks.style.setProperty('visibility', 'visible', 'important'); thanks.style.opacity = '1'; }
+      if (sending || !form.reportValidity()) return;
+      var first = val('[name="first-name"]'), last = val('[name="last-name"]'), email = val('[name="email"]');
+      var data = {
+        'First Name': first,
+        'Last Name': last,
+        'Email': email,
+        'Phone': val('[name="phone"]'),
+        'Message': val('textarea'),
+        _subject: 'Website message from ' + (first + ' ' + last).trim(),
+        _replyto: email,
+        _template: 'table',
+        _captcha: 'false'
+      };
+      sending = true;
+      if (btn) btn.style.opacity = '0.6';
+      // Messages are emailed to the agency through FormSubmit (formsubmit.co).
+      fetch('https://formsubmit.co/ajax/' + FORM_EMAIL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(data)
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok || j.success === false || j.success === 'false') throw new Error(j.message || 'send failed');
+        });
+      }).then(function () {
+        form.reset();
+        if (thanks) { thanks.style.setProperty('visibility', 'visible', 'important'); thanks.style.opacity = '1'; }
+      }).catch(function () {
+        window.alert('Sorry, your message could not be sent. Please call us at (386) 259-5542 or email ' + FORM_EMAIL + '.');
+      }).then(function () {
+        sending = false;
+        if (btn) btn.style.opacity = '';
+      });
     }
     form.addEventListener('submit', submit);
     if (btn) btn.addEventListener('click', submit);
