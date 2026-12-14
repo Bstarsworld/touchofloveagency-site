@@ -64,12 +64,20 @@
   // ---- contact form ----
   var form = document.querySelector('form.form');
   if (form) {
+    // "Residential Placement Inquiries" buttons link here with ?inquiry=residential
+    var residential = /[?&]inquiry=residential\b/.test(location.search);
+    if (residential) {
+      var topic = form.querySelector('.form-topic');
+      if (topic) topic.hidden = false;
+      var kind = form.querySelector('input[name="Inquiry"]');
+      if (kind) kind.value = 'Residential placement';
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var btn = form.querySelector('button[type="submit"]');
       var data = {};
       new FormData(form).forEach(function (v, k) { data[k] = v; });
-      data._subject = 'New message from the Touch of Love Agency website';
+      data._subject = residential ? 'Residential placement inquiry from the Touch of Love Agency website' : 'New message from the Touch of Love Agency website';
       data._template = 'table';
       btn.disabled = true; btn.textContent = 'Sending...';
       fetch('https://formsubmit.co/ajax/' + FORM_EMAIL, {
